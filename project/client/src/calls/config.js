@@ -1,0 +1,1 @@
+export const server_url_api = "http://localhost:8007/";

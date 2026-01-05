@@ -1,16 +1,42 @@
-const express = require('express');
-const { connectDB } = require('./dbconfig');
-const dotEnv = require('dotenv');
-dotEnv.config();
-const app = express();
+const express = require('express')
+const cors = require('cors')
+const cookieParser = require('cookie-parser')
+
+// Import the database configuration file that contains connection logic for the database
+const dbConfig = require('./dbconfig.js')
+
+// Import the dotenv package to load environment variables from a .env file
+const dotEnv = require('dotenv')
+
+// Load the environment variables from the .env file into process.env
+dotEnv.config()
+
+// Create an instance of an Express application
+const app = express()
+
+// Call the connectDb() function from dbConfig.js to establish a connection to the database
+dbConfig.connectDb()
+
+// Import user-related routes from the user.route.js file
+const userRoutes = require('./Routes/user.route.js')
+const movieRoutes = require('./Routes/movie.route.js')
+
+// Enable the app to automatically parse incoming JSON request bodies
+app.use(express.json())
+
+app.use(cors({
+    origin:"http://localhost:5173",
+    credentials : true
+}))
+
+app.use(cookieParser())
+
+// Mount all routes defined in userRoutes under the '/api/auth' path
+// Example: a route defined as '/login' in user.route.js will become '/api/auth/login'
+app.use('/api/auth', userRoutes)
+app.use('/api/movie', movieRoutes)
 
 
-connectDB();  // calling database connection function
-app.get('/', (req, res) => {   // creating  server
-  
-
-    res.send('Hello from your server!');
-},)
 
 app.listen(8007, () => {
     console.log('Server statrted on port 8007'); // creating a server port
